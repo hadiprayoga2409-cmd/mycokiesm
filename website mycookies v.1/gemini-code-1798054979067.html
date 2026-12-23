@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mycokiesm — Toko Kue Kering</title>
+  <style>
+    :root {
+      --primary: #e66a2c;
+      --primary-dark: #c7531a;
+      --primary-soft: #fff2ea;
+      --bg: #fffaf6;
+      --card: #ffffff;
+      --text: #2d1e15;
+      --muted: #7a6254;
+      --border: #f0dfd2;
+      --success: #1f8b4c;
+      --success-soft: #e8f7ee;
+      --danger: #d13b3b;
+      --danger-soft: #fdeaea;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 250, 246, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 1.35rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .brand span { color: var(--text); font-weight: 600; font-size: 0.9rem; margin-left: 6px; }
+
+    nav.desktop-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav.desktop-nav button {
+      border: none; background: transparent; padding: 8px 14px; border-radius: 999px;
+      font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    nav.desktop-nav button.active { background: var(--primary); color: #fff; }
+    .badge {
+      background: var(--primary-dark); color: #fff; font-size: 0.72rem;
+      padding: 2px 6px; border-radius: 999px; margin-left: 4px;
+    }
+    nav.desktop-nav button.active .badge { background: #fff; color: var(--primary); }
+
+    main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    h2.page-title { font-size: 1.4rem; margin-bottom: 6px; color: var(--text); }
+    p.page-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 20px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: 0 4px 14px rgba(230, 106, 44, 0.06);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .cookie-icon {
+      width: 100%; height: 110px; border-radius: 12px;
+      background: linear-gradient(135deg, #ffe5d4, #ffd0b0);
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+      flex-shrink: 0;
+    }
+    .card h3 { font-size: 1.1rem; }
+    .desc-full { font-size: 0.86rem; color: var(--text); line-height: 1.55; white-space: pre-line; }
+
+    .size-options { display: flex; gap: 8px; }
+    .size-btn {
+      flex: 1; border: 1.5px solid var(--border); background: var(--bg);
+      border-radius: 10px; padding: 8px 6px; text-align: center; cursor: pointer;
+      font-size: 0.8rem; font-weight: 600; color: var(--text); transition: 0.15s;
+    }
+    .size-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+
+    .qty-box {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .qty-label { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .qty-controls { display: flex; align-items: center; gap: 10px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--primary-dark); font-size: 1rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 800; font-size: 0.95rem; }
+
+    .price-tag { font-weight: 800; color: var(--primary-dark); font-size: 1.05rem; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 12px; font-weight: 700;
+      font-size: 0.85rem; cursor: pointer; transition: 0.15s; flex: 1;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #f7c7ab; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #f5c2c2; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; flex: none; }
+
+    /* Cart */
+    .cart-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+    .cart-item {
+      position: relative; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .cart-item.selected { border-color: var(--primary); background: #fff9f5; }
+    .cart-header { display: flex; align-items: flex-start; gap: 12px; padding-right: 64px; }
+    .cart-checkbox { width: 20px; height: 20px; accent-color: var(--primary); margin-top: 2px; cursor: pointer; }
+    .ubah-btn {
+      position: absolute; top: 12px; right: 12px;
+      background: var(--primary-soft); color: var(--primary-dark); border: none;
+      padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .ubah-menu {
+      position: absolute; top: 42px; right: 12px; z-index: 10;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1); overflow: hidden; display: none; min-width: 110px;
+    }
+    .ubah-menu.open { display: block; }
+    .ubah-menu button {
+      display: block; width: 100%; text-align: left; padding: 9px 12px;
+      background: #fff; border: none; font-size: 0.85rem; cursor: pointer; font-weight: 600;
+    }
+    .ubah-menu button:hover { background: var(--primary-soft); }
+    .item-actions {
+      display: none; gap: 8px; margin-top: 12px; padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .cart-item.actions-open .item-actions { display: flex; }
+
+    /* Payment Box */
+    .checkout-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; max-width: 580px; margin: 0 auto;
+    }
+    .shipping-option {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+      border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer;
+      background: #fff;
+    }
+    .shipping-option.active { border-color: var(--primary); background: var(--primary-soft); }
+    .shipping-option.disabled { opacity: 0.55; cursor: not-allowed; background: #f7f4f1; }
+    .ship-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+      background: var(--success-soft); color: var(--success);
+    }
+    .ship-tag.closed { background: var(--danger-soft); color: var(--danger); }
+
+    .pay-method {
+      display: flex; align-items: center; gap: 10px; padding: 12px;
+      border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer;
+    }
+    .pay-method.active { border-color: var(--primary); background: var(--primary-soft); }
+    .pay-detail {
+      background: #fffaf6; border: 1px dashed #f0b896; border-radius: 12px;
+      padding: 14px; margin: 12px 0; text-align: center; font-size: 0.9rem;
+    }
+    .qris-box {
+      width: 150px; height: 150px; margin: 10px auto; background: #fff;
+      border: 2px solid var(--text); border-radius: 10px; display: flex;
+      flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--text); letter-spacing: 2px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; outline: none; font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--primary); }
+    .field textarea { min-height: 76px; resize: vertical; }
+
+    /* Order Status */
+    .order-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 12px;
+    }
+    .status-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .status-proses { background: #fff0e0; color: var(--primary-dark); }
+    .status-siap { background: var(--success-soft); color: var(--success); }
+    .status-batal { background: var(--danger-soft); color: var(--danger); }
+    .cancel-reason-box {
+      background: var(--danger-soft); border: 1px solid #f5c2c2; color: var(--danger);
+      padding: 9px 12px; border-radius: 10px; font-size: 0.84rem; margin: 8px 0;
+    }
+    .order-footer-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Halaman Obrolan Khusus (tidak ada di navigasi utama) */
+    .chat-page {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 6px 20px rgba(230, 106, 44, 0.07);
+    }
+    .chat-top {
+      padding: 14px 16px; background: var(--primary-soft); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .chat-messages {
+      height: 360px; overflow-y: auto; padding: 16px; display: flex;
+      flex-direction: column; gap: 10px; background: var(--bg);
+    }
+    .bubble {
+      max-width: 78%; padding: 10px 13px; border-radius: 14px; font-size: 0.88rem;
+      line-height: 1.45; word-break: break-word;
+    }
+    .bubble-me {
+      align-self: flex-end; background: var(--primary); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .bubble-other {
+      align-self: flex-start; background: #fff; border: 1px solid var(--border);
+      color: var(--text); border-bottom-left-radius: 4px;
+    }
+    .bubble-meta { font-size: 0.7rem; opacity: 0.78; margin-top: 4px; }
+    .chat-form {
+      display: flex; gap: 8px; padding: 12px; background: #fff; border-top: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 390px;
+    }
+    .error-msg { color: var(--danger); font-size: 0.8rem; margin-top: 5px; display: none; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 600; display: none; z-index: 60;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">mycokiesm <span>Pelanggan</span></div>
+  <nav class="desktop-nav">
+    <button class="active" data-tab="produk" onclick="switchTab('produk')">Produk</button>
+    <button data-tab="beli" onclick="switchTab('beli')">Beli</button>
+    <button data-tab="keranjang" onclick="switchTab('keranjang')">Keranjang <span class="badge" id="cartBadge">0</span></button>
+    <button data-tab="pesanan" onclick="switchTab('pesanan')">Pesanan Saya</button>
+  </nav>
+</header>
+
+<main>
+  <!-- PRODUK -->
+  <section id="tab-produk" class="section active">
+    <h2 class="page-title">Menu Kue Kering</h2>
+    <p class="page-sub">Pilihan kue kering hangat buatan mycokiesm. Tersedia di Apple, Android, dan Desktop.</p>
+    <div class="grid" id="produkGrid"></div>
+  </section>
+
+  <!-- BELI -->
+  <section id="tab-beli" class="section">
+    <h2 class="page-title">Pesan Kue</h2>
+    <p class="page-sub">Pilih berat 500 gram (Rp 150.000) atau 250 gram (Rp 75.000) serta jumlah yang ingin dibeli.</p>
+    <div class="grid" id="beliGrid"></div>
+  </section>
+
+  <!-- KERANJANG -->
+  <section id="tab-keranjang" class="section">
+    <h2 class="page-title">Keranjang Belanja</h2>
+    <p class="page-sub">Ketuk pesanan untuk memunculkan tombol <b>Beli</b> & <b>Pilih</b>, atau tekan <b>Ubah</b> untuk Edit/Hapus.</p>
+    <div class="cart-toolbar" id="cartToolbar" style="display:none;">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="selectAllBox" class="cart-checkbox" onchange="toggleSelectAll(this.checked)" />
+        Pilih Semua
+      </label>
+      <button class="btn btn-primary btn-sm" onclick="checkoutSelected()">Beli yang Dipilih (<span id="selectedCount">0</span>)</button>
+    </div>
+    <div id="cartList"></div>
+  </section>
+
+  <!-- PEMBAYARAN (SIMULASI) -->
+  <section id="tab-pembayaran" class="section">
+    <div class="checkout-box">
+      <h2 class="page-title">Pembayaran & Pengiriman</h2>
+      <p class="page-sub">Lengkapi data pengiriman dan pilih metode pembayaran simulasi.</p>
+
+      <div id="checkoutSummary" style="background:var(--bg);padding:12px;border-radius:12px;margin-bottom:14px;font-size:0.9rem;"></div>
+
+      <div class="field">
+        <label>Nama Pembeli</label>
+        <input type="text" id="custName" placeholder="Contoh: Budi / Cust 1" />
+      </div>
+
+      <div class="field">
+        <label>Nomor Telepon</label>
+        <input type="tel" id="custPhone" placeholder="Contoh: 081234567890" />
+      </div>
+
+      <div class="field">
+        <label>Alamat Lengkap</label>
+        <textarea id="custAddress" placeholder="Masukkan jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten"></textarea>
+      </div>
+
+      <label style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:6px;">Pilihan Pengiriman</label>
+      <div id="shippingList" style="margin-bottom:14px;"></div>
+
+      <label style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:6px;">Pilih Metode Pembayaran</label>
+      <div class="pay-method active" onclick="selectPayMethod('QRIS', this)">
+        <input type="radio" name="pay" checked /> <div><b>QRIS (Simulasi)</b><div style="font-size:0.78rem;color:var(--muted);">Scan kode QR demo</div></div>
+      </div>
+      <div class="pay-method" onclick="selectPayMethod('Transfer Bank', this)">
+        <input type="radio" name="pay" /> <div><b>Transfer Bank (Simulasi)</b><div style="font-size:0.78rem;color:var(--muted);">Virtual Account demo</div></div>
+      </div>
+      <div class="pay-method" onclick="selectPayMethod('E-Wallet', this)">
+        <input type="radio" name="pay" /> <div><b>E-Wallet (Simulasi)</b><div style="font-size:0.78rem;color:var(--muted);">Saldo demo</div></div>
+      </div>
+
+      <div class="pay-detail" id="payDetailBox"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="switchTab('keranjang')">Kembali</button>
+        <button class="btn btn-primary" onclick="processSimulatedPayment()">Konfirmasi Bayar (Simulasi)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESANAN SAYA -->
+  <section id="tab-pesanan" class="section">
+    <h2 class="page-title">Pesanan Saya</h2>
+    <p class="page-sub">Pantau status pesanan, batalkan dengan alasan, atau buka obrolan langsung dengan admin/penjual.</p>
+    <div id="myOrdersList"></div>
+  </section>
+
+  <!-- HALAMAN OBROLAN KHUSUS (TIDAK ADA DI NAVIGASI UTAMA) -->
+  <section id="tab-obrolan" class="section">
+    <div class="chat-page">
+      <div class="chat-top">
+        <div>
+          <b id="buyerChatTitle">Chat Admin</b>
+          <div id="buyerChatSub" style="font-size:0.78rem;color:var(--muted);">Obrolan real-time dengan penjual/admin</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('pesanan')">Kembali ke Pesanan</button>
+      </div>
+      <div class="chat-messages" id="buyerChatMessages"></div>
+      <form class="chat-form" onsubmit="sendBuyerChat(event)">
+        <input type="text" id="buyerChatInput" placeholder="Ketik pesan untuk admin..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Edit Keranjang -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 style="margin-bottom:8px;">Edit Pesanan</h3>
+    <p id="editItemName" style="font-weight:700;color:var(--primary-dark);margin-bottom:12px;"></p>
+    <div class="field">
+      <label>Ubah Ukuran / Berat</label>
+      <div class="size-options">
+        <div class="size-btn" id="edit500" onclick="setEditWeight('500g')">500g<br>Rp 150.000</div>
+        <div class="size-btn" id="edit250" onclick="setEditWeight('250g')">250g<br>Rp 75.000</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Jumlah (Toples)</label>
+      <input type="number" id="editQty" min="1" value="1" />
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeEditModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Batalkan Pesanan Pembeli -->
+<div class="modal-backdrop" id="buyerCancelModal">
+  <div class="modal">
+    <h3 style="margin-bottom:6px;">Batalkan Pesanan</h3>
+    <p id="buyerCancelLabel" style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;"></p>
+    <div class="field">
+      <label>Alasan Pembatalan</label>
+      <textarea id="buyerCancelReason" placeholder="Tuliskan alasan pembatalan pesanan..."></textarea>
+      <div class="error-msg" id="buyerCancelErr">Alasan pembatalan wajib diisi.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeBuyerCancelModal()">Tutup</button>
+      <button class="btn btn-danger" onclick="confirmBuyerCancel()">Batalkan Pesanan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const PRODUCTS = [
+    {
+      id: 'sagu-keju',
+      name: 'Sagu Keju',
+      emoji: '🧀',
+      desc: `SAGU KEJU – Renyah, Gurih, dan Lumer di Mulut! 🧀
+
+Nikmati kelezatan Sagu Keju dengan tekstur renyah di luar dan lumer saat digigit. Perpaduan rasa gurih keju dan aroma khas sagu yang bikin ketagihan.
+
+✨ Dibuat dari bahan berkualitas ✨ Rasa keju yang gurih dan nikmat ✨ Tekstur ringan, renyah, dan lumer di mulut ✨ Cocok untuk suguhan tamu, camilan keluarga, dan hantaran Lebaran.
+
+Sekali coba, dijamin ingin tambah lagi! ❤️
+
+Yuk, pesan sekarang sebelum kehabisan!`
+    },
+    {
+      id: 'nastar',
+      name: 'Nastar',
+      emoji: '🍍',
+      desc: `NASTAR – Lembut, Harum, dengan Isian Nanas yang Nikmat! 🍍
+
+Kue klasik favorit sepanjang masa! Nastar dengan tekstur lembut, rasa buttery yang menggoda, dan isian selai nanas yang manis serta sedikit asam.
+
+✨ Adonan lembut dan bercita rasa istimewa ✨ Isian selai nanas yang nikmat ✨ Aroma butter yang menggugah selera ✨ Cocok untuk suguhan spesial dan hampers Lebaran.
+
+Rasanya bikin suasana kumpul keluarga semakin istimewa!
+
+Jangan sampai kehabisan, yuk order sekarang! ❤️`
+    },
+    {
+      id: 'putri-salju',
+      name: 'Putri Salju',
+      emoji: '❄️',
+      desc: `PUTRI SALJU – Manis, Lembut, dan Lumer di Mulut! ❄️
+
+Kue Putri Salju dengan taburan gula halus yang melimpah, menghadirkan sensasi manis dan lembut di setiap gigitan.
+
+✨ Tekstur lembut dan mudah lumer ✨ Balutan gula halus yang manis ✨ Rasa yang nikmat dan tidak membosankan ✨ Teman sempurna untuk minum teh atau kopi.
+
+Sekali masuk mulut, rasanya ingin terus menikmati!
+
+Yuk, lengkapi toples camilanmu dengan Putri Salju favorit ini! 🤍`
+    },
+    {
+      id: 'kue-kacang',
+      name: 'Kue Kacang',
+      emoji: '🥜',
+      desc: `KUE KACANG – Gurih, Renyah, dan Bikin Nagih! 🥜
+
+Camilan klasik dengan cita rasa kacang yang khas dan aroma harum yang menggoda. Kue Kacang hadir dengan perpaduan rasa manis dan gurih yang pas di lidah.
+
+✨ Terbuat dari kacang pilihan ✨ Rasa kacang yang khas dan nikmat ✨ Tekstur renyah dan menggugah selera ✨ Cocok untuk camilan santai maupun suguhan tamu.
+
+Rasa klasik yang selalu dirindukan dan disukai semua kalangan!
+
+Pesan sekarang dan nikmati kelezatan Kue Kacang bersama keluarga! ❤️`
+    }
+  ];
+  const PRICES = { '500g': 150000, '250g': 75000 };
+
+  let selectedSizes = { 'sagu-keju': '500g', 'nastar': '500g', 'putri-salju': '500g', 'kue-kacang': '500g' };
+  let buyQuantities = { 'sagu-keju': 1, 'nastar': 1, 'putri-salju': 1, 'kue-kacang': 1 };
+  let cart = JSON.parse(localStorage.getItem('mycokiesm_cart') || '[]');
+  let selectMode = false;
+  let selectedIds = new Set();
+  let pendingCheckout = [];
+  let currentShipping = null;
+  let currentPayMethod = 'QRIS';
+  let editingId = null;
+  let editWeight = '500g';
+  let activeCancelOrderId = null;
+  let activeChatOrderId = null;
+
+  const rupiah = n => 'Rp ' + n.toLocaleString('id-ID');
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2400);
+  }
+
+  function saveCart() {
+    localStorage.setItem('mycokiesm_cart', JSON.stringify(cart));
+    document.getElementById('cartBadge').textContent = cart.reduce((s, i) => s + i.qty, 0);
+  }
+
+  function getOrders() {
+    return JSON.parse(localStorage.getItem('mycokiesm_orders') || '[]');
+  }
+  function saveOrders(orders) {
+    localStorage.setItem('mycokiesm_orders', JSON.stringify(orders));
+  }
+
+  function getChats() {
+    return JSON.parse(localStorage.getItem('mycokiesm_chats') || '{}');
+  }
+  function saveChats(chats) {
+    localStorage.setItem('mycokiesm_chats', JSON.stringify(chats));
+  }
+
+  function switchTab(tab) {
+    if (tab !== 'obrolan') activeChatOrderId = null;
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'keranjang') renderCart();
+    if (tab === 'pesanan') renderMyOrders();
+    if (tab === 'pembayaran') {
+      renderShippingOptions();
+      renderPaymentDetail();
+    }
+    if (tab === 'obrolan') renderBuyerChatMessages();
+  }
+
+  function renderProducts() {
+    document.getElementById('produkGrid').innerHTML = PRODUCTS.map(p => `
+      <div class="card">
+        <div class="cookie-icon">${p.emoji}</div>
+        <h3>${p.name}</h3>
+        <div class="desc-full">${p.desc}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderBeli() {
+    document.getElementById('beliGrid').innerHTML = PRODUCTS.map(p => {
+      const w = selectedSizes[p.id];
+      const qty = buyQuantities[p.id];
+      const subtotal = PRICES[w] * qty;
+      return `
+        <div class="card">
+          <div class="cookie-icon">${p.emoji}</div>
+          <h3>${p.name}</h3>
+          <div class="size-options">
+            <div class="size-btn ${w === '500g' ? 'active' : ''}" onclick="setSize('${p.id}','500g')">500 gram<br><span style="font-size:0.74rem;font-weight:500;">Rp 150.000</span></div>
+            <div class="size-btn ${w === '250g' ? 'active' : ''}" onclick="setSize('${p.id}','250g')">250 gram<br><span style="font-size:0.74rem;font-weight:500;">Rp 75.000</span></div>
+          </div>
+          <div class="qty-box">
+            <span class="qty-label">Total yang akan di beli = ${qty}</span>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="changeBuyQty('${p.id}', -1)">-</button>
+              <span class="qty-val">${qty}</span>
+              <button type="button" class="qty-btn" onclick="changeBuyQty('${p.id}', 1)">+</button>
+            </div>
+          </div>
+          <div class="price-tag">${rupiah(subtotal)}</div>
+          <div class="btn-row">
+            <button class="btn btn-outline" onclick="addToCart('${p.id}')">+ Keranjang</button>
+            <button class="btn btn-primary" onclick="buyNow('${p.id}')">Beli</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function setSize(id, w) {
+    selectedSizes[id] = w;
+    renderBeli();
+  }
+
+  function changeBuyQty(id, delta) {
+    const next = (buyQuantities[id] || 1) + delta;
+    buyQuantities[id] = Math.max(1, next);
+    renderBeli();
+  }
+
+  function addToCart(productId) {
+    const p = PRODUCTS.find(x => x.id === productId);
+    const w = selectedSizes[productId];
+    const qty = buyQuantities[productId] || 1;
+    const existing = cart.find(i => i.productId === productId && i.weight === w);
+    if (existing) existing.qty += qty;
+    else cart.push({ id: Date.now() + Math.random(), productId, name: p.name, weight: w, price: PRICES[w], qty });
+    saveCart();
+    buyQuantities[productId] = 1;
+    renderBeli();
+    showToast(`${qty}x ${p.name} (${w}) ditambahkan ke keranjang`);
+  }
+
+  function buyNow(productId) {
+    const p = PRODUCTS.find(x => x.id === productId);
+    const w = selectedSizes[productId];
+    const qty = buyQuantities[productId] || 1;
+    pendingCheckout = [{ id: 'direct', productId, name: p.name, weight: w, price: PRICES[w], qty }];
+    openCheckout();
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cartList');
+    const toolbar = document.getElementById('cartToolbar');
+    if (cart.length === 0) {
+      toolbar.style.display = 'none';
+      list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:30px;">Keranjang masih kosong. Yuk pilih kue dulu!</div>`;
+      return;
+    }
+    toolbar.style.display = selectMode ? 'flex' : 'none';
+    document.getElementById('selectedCount').textContent = selectedIds.size;
+    document.getElementById('selectAllBox').checked = cart.length > 0 && selectedIds.size === cart.length;
+
+    list.innerHTML = cart.map(item => `
+      <div class="cart-item ${selectedIds.has(item.id) ? 'selected' : ''}" id="ci-${item.id}" onclick="toggleItemActions('${item.id}')">
+        <button class="ubah-btn" onclick="event.stopPropagation(); toggleUbahMenu('${item.id}')">Ubah</button>
+        <div class="ubah-menu" id="um-${item.id}" onclick="event.stopPropagation()">
+          <button onclick="openEditModal('${item.id}')">Edit</button>
+          <button style="color:var(--danger)" onclick="deleteCartItem('${item.id}')">Hapus</button>
+        </div>
+        <div class="cart-header">
+          ${selectMode ? `<input type="checkbox" class="cart-checkbox" ${selectedIds.has(item.id) ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${item.id}', this.checked)" />` : ''}
+          <div>
+            <b>${item.name}</b> <span style="color:var(--muted);font-size:0.85rem;">(${item.weight})</span>
+            <div style="font-size:0.85rem;color:var(--muted);margin-top:2px;">Jumlah: ${item.qty} &bull; <b style="color:var(--primary-dark);">${rupiah(item.price * item.qty)}</b></div>
+          </div>
+        </div>
+        <div class="item-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="buySingleCartItem('${item.id}')">Beli</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="enableSelectMode('${item.id}')">Pilih</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleItemActions(id) {
+    document.querySelectorAll('.ubah-menu').forEach(m => m.classList.remove('open'));
+    const el = document.getElementById('ci-' + id);
+    if (el) el.classList.toggle('actions-open');
+  }
+  function toggleUbahMenu(id) {
+    const menu = document.getElementById('um-' + id);
+    const isOpen = menu.classList.contains('open');
+    document.querySelectorAll('.ubah-menu').forEach(m => m.classList.remove('open'));
+    if (!isOpen) menu.classList.add('open');
+  }
+  function enableSelectMode(id) {
+    selectMode = true;
+    const found = cart.find(i => String(i.id) === String(id));
+    if (found) selectedIds.add(found.id);
+    renderCart();
+  }
+  function toggleSelectItem(id, checked) {
+    const found = cart.find(i => String(i.id) === String(id));
+    if (!found) return;
+    if (checked) selectedIds.add(found.id);
+    else selectedIds.delete(found.id);
+    renderCart();
+  }
+  function toggleSelectAll(checked) {
+    if (checked) cart.forEach(i => selectedIds.add(i.id));
+    else selectedIds.clear();
+    renderCart();
+  }
+  function deleteCartItem(id) {
+    cart = cart.filter(i => String(i.id) !== String(id));
+    selectedIds = new Set([...selectedIds].filter(x => cart.some(i => i.id === x)));
+    saveCart();
+    renderCart();
+    showToast('Pesanan dihapus dari keranjang');
+  }
+  function openEditModal(id) {
+    const item = cart.find(i => String(i.id) === String(id));
+    if (!item) return;
+    editingId = item.id;
+    editWeight = item.weight;
+    document.getElementById('editItemName').textContent = item.name;
+    document.getElementById('editQty').value = item.qty;
+    updateEditWeightUI();
+    document.getElementById('editModal').classList.add('open');
+  }
+  function setEditWeight(w) { editWeight = w; updateEditWeightUI(); }
+  function updateEditWeightUI() {
+    document.getElementById('edit500').classList.toggle('active', editWeight === '500g');
+    document.getElementById('edit250').classList.toggle('active', editWeight === '250g');
+  }
+  function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
+  function saveEdit() {
+    const item = cart.find(i => i.id === editingId);
+    if (!item) return;
+    item.weight = editWeight;
+    item.price = PRICES[editWeight];
+    item.qty = Math.max(1, parseInt(document.getElementById('editQty').value || '1', 10));
+    saveCart();
+    closeEditModal();
+    renderCart();
+    showToast('Pesanan diperbarui');
+  }
+
+  function buySingleCartItem(id) {
+    const item = cart.find(i => String(i.id) === String(id));
+    if (!item) return;
+    pendingCheckout = [item];
+    openCheckout();
+  }
+  function checkoutSelected() {
+    if (selectedIds.size === 0) return showToast('Pilih minimal 1 pesanan dulu');
+    pendingCheckout = cart.filter(i => selectedIds.has(i.id));
+    openCheckout();
+  }
+  function openCheckout() {
+    const total = pendingCheckout.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('checkoutSummary').innerHTML =
+      pendingCheckout.map(i => `<div>• ${i.name} (${i.weight}) x${i.qty} — <b>${rupiah(i.price * i.qty)}</b></div>`).join('') +
+      `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:1rem;">Total Bayar: <b style="color:var(--primary-dark);">${rupiah(total)}</b></div>`;
+    switchTab('pembayaran');
+  }
+
+  function isHariIniAvailable() {
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    return minutes >= (6 * 60) && minutes <= (16 * 60);
+  }
+
+  function renderShippingOptions() {
+    const hariIniOpen = isHariIniAvailable();
+    const options = [
+      {
+        id: 'Hari Ini',
+        label: 'Hari Ini',
+        desc: hariIniOpen
+          ? 'Tersedia (jam operasional 06:00 - 16:00).'
+          : 'Hanya tersedia saat jam 06:00 sampai 16:00 (saat ini di luar jam).',
+        enabled: hariIniOpen,
+        badge: hariIniOpen ? '06:00 - 16:00' : 'Tutup (06:00 - 16:00)',
+        badgeClosed: !hariIniOpen
+      },
+      {
+        id: 'Same Day',
+        label: 'Same Day',
+        desc: 'Kapan aja namun pengiriman akan dilakukan besok.',
+        enabled: true,
+        badge: 'Kirim Besok',
+        badgeClosed: false
+      },
+      {
+        id: 'JNT',
+        label: 'JNT',
+        desc: 'Pengiriman ekspedisi JNT — open 24 jam.',
+        enabled: true,
+        badge: 'Open 24 Jam',
+        badgeClosed: false
+      },
+      {
+        id: 'JNE',
+        label: 'JNE',
+        desc: 'Pengiriman ekspedisi JNE — open 24 jam.',
+        enabled: true,
+        badge: 'Open 24 Jam',
+        badgeClosed: false
+      }
+    ];
+
+    if (!currentShipping || !options.some(o => o.id === currentShipping && o.enabled)) {
+      const firstEnabled = options.find(o => o.enabled);
+      currentShipping = firstEnabled ? firstEnabled.id : null;
+    }
+
+    document.getElementById('shippingList').innerHTML = options.map(opt => {
+      const active = currentShipping === opt.id && opt.enabled;
+      return `
+        <div class="shipping-option ${active ? 'active' : ''} ${!opt.enabled ? 'disabled' : ''}"
+             onclick="${opt.enabled ? `selectShipping('${opt.id}')` : `showToast('Hari Ini hanya tersedia jam 06:00 - 16:00')`}">
+          <input type="radio" name="shipping" ${active ? 'checked' : ''} ${!opt.enabled ? 'disabled' : ''} />
+          <div>
+            <b>${opt.label}</b><span class="ship-tag ${opt.badgeClosed ? 'closed' : ''}">${opt.badge}</span>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${opt.desc}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function selectShipping(id) {
+    currentShipping = id;
+    renderShippingOptions();
+  }
+
+  function selectPayMethod(method, el) {
+    currentPayMethod = method;
+    document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active'));
+    el.classList.add('active');
+    el.querySelector('input').checked = true;
+    renderPaymentDetail();
+  }
+  function renderPaymentDetail() {
+    const box = document.getElementById('payDetailBox');
+    const total = pendingCheckout.reduce((s, i) => s + i.price * i.qty, 0);
+    if (currentPayMethod === 'QRIS') {
+      box.innerHTML = `<div class="qris-box"><span>QRIS</span><span style="font-size:0.75rem;color:var(--primary);">DEMO</span></div><div>Scan kode simulasi ini & tekan Konfirmasi Bayar untuk total <b>${rupiah(total)}</b>.</div>`;
+    } else if (currentPayMethod === 'Transfer Bank') {
+      box.innerHTML = `<div>Nomor Virtual Account (Demo):</div><div style="font-size:1.25rem;font-weight:800;letter-spacing:2px;margin:6px 0;color:var(--primary-dark);">8800 1234 5678 9000</div><div>Total: <b>${rupiah(total)}</b></div>`;
+    } else {
+      box.innerHTML = `<div>Simulasi Pembayaran E-Wallet</div><div style="font-size:1.1rem;font-weight:800;margin:6px 0;color:var(--primary-dark);">Saldo Demo: Mencukupi</div><div>Total terpotong: <b>${rupiah(total)}</b></div>`;
+    }
+  }
+  function processSimulatedPayment() {
+    renderShippingOptions();
+    const phone = document.getElementById('custPhone').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+
+    if (!phone) {
+      showToast('Isi nomor telepon terlebih dahulu');
+      return;
+    }
+    if (!address) {
+      showToast('Isi alamat lengkap terlebih dahulu');
+      return;
+    }
+    if (!currentShipping) {
+      showToast('Pilih pengiriman yang tersedia');
+      return;
+    }
+    if (currentShipping === 'Hari Ini' && !isHariIniAvailable()) {
+      showToast('Pengiriman Hari Ini hanya tersedia pukul 06:00 - 16:00');
+      return;
+    }
+
+    const orders = getOrders();
+    const custNumber = orders.length + 1;
+    const nameInput = document.getElementById('custName').value.trim();
+    const customerLabel = nameInput ? `Cust ${custNumber} (${nameInput})` : `Cust ${custNumber}`;
+    const total = pendingCheckout.reduce((s, i) => s + i.price * i.qty, 0);
+
+    orders.push({
+      id: 'ORD-' + Date.now(),
+      customer: customerLabel,
+      phone,
+      address,
+      shipping: currentShipping,
+      items: pendingCheckout.map(i => ({ name: i.name, weight: i.weight, qty: i.qty, price: i.price })),
+      total,
+      method: currentPayMethod + ' (Simulasi)',
+      status: 'diproses',
+      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    });
+    saveOrders(orders);
+
+    const boughtIds = new Set(pendingCheckout.map(i => i.id));
+    cart = cart.filter(i => !boughtIds.has(i.id));
+    selectedIds.clear();
+    selectMode = false;
+    saveCart();
+    document.getElementById('custName').value = '';
+    document.getElementById('custPhone').value = '';
+    document.getElementById('custAddress').value = '';
+
+    showToast('Pembayaran simulasi berhasil! Pesanan diteruskan ke penjual.');
+    switchTab('pesanan');
+  }
+
+  function statusBadge(status) {
+    if (status === 'barang siap dikirim') return `<span class="status-pill status-siap">${status}</span>`;
+    if (status === 'dibatalkan') return `<span class="status-pill status-batal">${status}</span>`;
+    return `<span class="status-pill status-proses">${status}</span>`;
+  }
+
+  function renderMyOrders() {
+    const orders = getOrders().slice().reverse();
+    const el = document.getElementById('myOrdersList');
+    if (orders.length === 0) {
+      el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:30px;">Belum ada pesanan.</div>`;
+      return;
+    }
+    el.innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b>${o.customer}</b>
+          ${statusBadge(o.status)}
+        </div>
+        <div style="font-size:0.88rem;color:var(--muted);margin-bottom:6px;">
+          ${o.items.map(i => `• ${i.name} (${i.weight}) x${i.qty}`).join('<br>')}
+        </div>
+        ${o.shipping ? `<div style="font-size:0.84rem;color:var(--text);margin-bottom:4px;">Pengiriman: <b>${o.shipping}</b></div>` : ''}
+        ${o.phone ? `<div style="font-size:0.84rem;color:var(--muted);">No. Telp: ${o.phone}</div>` : ''}
+        ${o.address ? `<div style="font-size:0.84rem;color:var(--muted);margin-bottom:6px;">Alamat: ${o.address}</div>` : ''}
+        <div style="font-size:0.85rem;">Total: <b>${rupiah(o.total)}</b> &bull; ${o.method} &bull; ${o.time}</div>
+
+        ${o.status === 'dibatalkan' ? `
+          <div class="cancel-reason-box">
+            <b>Dibatalkan oleh ${o.cancelledBy || 'Pembeli'}:</b> ${o.cancelReason || '-'}
+          </div>
+        ` : ''}
+
+        <div class="order-footer-actions">
+          ${o.status !== 'dibatalkan'
+            ? `<button class="btn btn-danger btn-sm" onclick="openBuyerCancelModal('${o.id}')">Batalkan</button>`
+            : ''}
+          <button class="btn btn-outline btn-sm" onclick="openBuyerChat('${o.id}')">Chat Admin</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openBuyerCancelModal(orderId) {
+    const order = getOrders().find(o => o.id === orderId);
+    if (!order) return;
+    activeCancelOrderId = orderId;
+    document.getElementById('buyerCancelLabel').textContent = `${order.customer} (${order.id})`;
+    document.getElementById('buyerCancelReason').value = '';
+    document.getElementById('buyerCancelErr').style.display = 'none';
+    document.getElementById('buyerCancelModal').classList.add('open');
+  }
+
+  function closeBuyerCancelModal() {
+    activeCancelOrderId = null;
+    document.getElementById('buyerCancelModal').classList.remove('open');
+  }
+
+  function confirmBuyerCancel() {
+    const reason = document.getElementById('buyerCancelReason').value.trim();
+    if (!reason) {
+      document.getElementById('buyerCancelErr').style.display = 'block';
+      return;
+    }
+    const orders = getOrders();
+    const target = orders.find(o => o.id === activeCancelOrderId);
+    if (target) {
+      target.status = 'dibatalkan';
+      target.cancelReason = reason;
+      target.cancelledBy = 'Pembeli';
+      saveOrders(orders);
+      renderMyOrders();
+      showToast('Pesanan dibatalkan & tersinkronisasi ke penjual.');
+    }
+    closeBuyerCancelModal();
+  }
+
+  /* Halaman Obrolan Pembeli */
+  function openBuyerChat(orderId) {
+    const order = getOrders().find(o => o.id === orderId);
+    if (!order) return;
+    activeChatOrderId = orderId;
+    document.getElementById('buyerChatTitle').textContent = `Chat Admin — ${order.customer}`;
+    document.getElementById('buyerChatSub').textContent = `Pesanan ${order.id}`;
+    switchTab('obrolan');
+  }
+
+  function renderBuyerChatMessages() {
+    if (!activeChatOrderId) return;
+    const chats = getChats();
+    const msgs = chats[activeChatOrderId] || [];
+    const box = document.getElementById('buyerChatMessages');
+    if (msgs.length === 0) {
+      box.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.85rem;margin:auto;">Belum ada pesan. Kirim pesan ke admin di bawah ini.</div>`;
+      return;
+    }
+    box.innerHTML = msgs.map(m => `
+      <div class="bubble ${m.sender === 'pembeli' ? 'bubble-me' : 'bubble-other'}">
+        <div>${escapeHtml(m.text)}</div>
+        <div class="bubble-meta">${m.sender === 'pembeli' ? 'Anda' : 'Admin / Penjual'} &bull; ${m.time}</div>
+      </div>
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendBuyerChat(e) {
+    e.preventDefault();
+    if (!activeChatOrderId) return;
+    const input = document.getElementById('buyerChatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const chats = getChats();
+    if (!chats[activeChatOrderId]) chats[activeChatOrderId] = [];
+    chats[activeChatOrderId].push({
+      sender: 'pembeli',
+      text,
+      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    });
+    saveChats(chats);
+    input.value = '';
+    renderBuyerChatMessages();
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'mycokiesm_orders') {
+      renderMyOrders();
+    }
+    if (e.key === 'mycokiesm_chats' && activeChatOrderId) {
+      renderBuyerChatMessages();
+    }
+  });
+
+  renderProducts();
+  renderBeli();
+  saveCart();
+</script>
+</body>
+</html>
